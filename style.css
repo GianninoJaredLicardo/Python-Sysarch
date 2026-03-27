@@ -1,0 +1,735 @@
+/* =========================================
+   1. VARIABLES & RESET
+   ========================================= */
+:root {
+    --primary-blue: #ff85a1;    /* Sweet Rose Pink */
+    --dark-blue: #ef476f;       /* Deep Strawberry */
+    --accent-blue: #ffccd5;     /* Pastel Blush */
+    --alert-red: #ff5d8f;       /* Vibrant Pink-Red */
+    --bg-gray: #fffafa;         /* Snow White with Pink Tint */
+    --text-dark: #4a3035;       /* Cocoa-Pink for high readability */
+    --text-muted: #8a6a71;      /* Muted Mauve */
+    --border-color: #f7cad0;    /* Soft Pink Border */
+    --nav-height: 60px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0; /* Fixed: was empty in your original */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-gray);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+/* =========================================
+   2. SHARED COMPONENTS
+   ========================================= */
+
+/* Navigation */
+.navbar {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+    color: white;
+    padding: 0 2rem;
+    height: var(--nav-height);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(239, 71, 111, 0.2);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.nav-brand {
+    font-weight: bold;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    margin-left: 1.5rem;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+}
+
+.nav-links a:hover { 
+    opacity: 0.8;
+    text-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+
+/* Flash Messages */
+.flash {
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    text-align: center;
+}
+.flash.success { background-color: #fce4ec; color: #ad1457; border: 1px solid #f8bbd0; }
+.flash.error { background-color: #fff0f3; color: #721c24; border: 1px solid #ffccd5; }
+
+/* Buttons */
+.login-btn, .register-submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(to right, var(--primary-blue), var(--dark-blue));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(255, 133, 162, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.login-btn:hover, .register-submit-btn:hover { 
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(255, 133, 162, 0.4);
+}
+
+.back-btn {
+    text-decoration: none;
+    color: var(--dark-blue);
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 9px; /* Adjusted from 800px to be realistic */
+    display: inline-block;
+}
+
+/* =========================================
+   3. LOGIN PAGE
+   ========================================= */
+.login-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding-top: var(--nav-height);
+    background: radial-gradient(circle, #fff0f3 0%, #ffccd5 100%);
+}
+
+.login-container {
+    display: flex;
+    background-color: #fff;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(239, 71, 111, 0.15);
+    overflow: hidden;
+    max-width: 850px;
+    width: 100%;
+}
+
+.login-logo-section {
+    background-color: #fff0f3;
+    color: var(--dark-blue);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+    border-right: 1px solid var(--border-color);
+}
+
+.login-logo-section .main-logo { width: 150px; margin-bottom: 20px; }
+
+.login-form-section {
+    flex: 1.2;
+    padding: 50px;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.field-group label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+}
+
+.field-group input {
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: #fffafa;
+    transition: border-color 0.3s;
+}
+
+.field-group input:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+}
+
+/* =========================================
+   4. REGISTRATION PAGE
+   ========================================= */
+.reg-body { 
+    padding-top: calc(var(--nav-height) + 20px); 
+    padding-bottom: 40px;
+}
+
+.register-wrapper {
+    width: 90%;
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.register-container {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(255, 133, 162, 0.1);
+    padding: 40px;
+}
+
+.form-grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 25px;
+}
+
+.full-width { grid-column: span 2; }
+
+.input-pair {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 5px;
+}
+
+.input-pair label {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+}
+
+.input-pair input, .input-pair select {
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* =========================================
+   5. DASHBOARD
+   ========================================= */
+.dashboard-wrapper {
+    display: flex;
+    padding-top: var(--nav-height);
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: linear-gradient(180deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+    color: #fff;
+    padding: 20px 0;
+}
+
+.sidebar-profile {
+    text-align: center;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.profile-avatar { font-size: 50px; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.1)); }
+
+.sidebar-menu li a {
+    display: block;
+    padding: 15px 25px;
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.sidebar-menu li a.active, .sidebar-menu li a:hover {
+    background: rgba(255,255,255,0.15);
+    color: white;
+}
+
+.dashboard-main {
+    flex: 1;
+    padding: 40px;
+    background: #fffafa;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(239, 71, 111, 0.05);
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+/* Modal */
+.modal {
+    display: none; 
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(74, 48, 53, 0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 25px;
+    border-radius: 15px;
+    width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: var(--text-dark);
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+.confirm-btn {
+    background-color: #48c78e; /* Mint green pairs beautifully with pink */
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.cancel-btn {
+    background-color: var(--alert-red);
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Admin Layout Styles */
+.admin-navbar {
+    background: linear-gradient(to right, #d81b60, var(--dark-blue));
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    align-items: center;
+}
+
+.logout-btn {
+    background-color: #fff0f3;
+    color: var(--dark-blue) !important;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.page-header {
+    text-align: center;
+    margin: 30px 0;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--text-dark);
+}
+
+.admin-table {
+    width: 90%;
+    margin: 0 auto;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.admin-table th {
+    background-color: #fff0f3;
+    border-bottom: 2px solid var(--border-color);
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+    color: var(--dark-blue);
+}
+
+.admin-table td {
+    padding: 12px;
+    border-bottom: 1px solid #fff0f3;
+}
+
+/* Footer & Pagination */
+.table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    width: 90%;
+    margin: 0 auto;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.pagination {
+    display: flex;
+}
+
+.pag-btn {
+    background-color: #fff;
+    border: 1px solid var(--border-color);
+    padding: 5px 12px;
+    cursor: pointer;
+    color: var(--text-dark);
+    transition: 0.2s;
+}
+
+.pag-btn:hover { background-color: var(--accent-blue); }
+
+.pag-btn.active {
+    background-color: var(--accent-blue);
+    font-weight: bold;
+}
+
+/* Action Buttons */
+.btn-add {
+    background-color: var(--primary-blue);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn-reset {
+    background-color: var(--alert-red);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-edit-small {
+    background-color: #48c78e;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 12px;
+    margin-right: 5px;
+}
+
+.btn-delete-small {
+    background-color: var(--alert-red);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+/* Announcement Display */
+.announcement-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(255, 133, 162, 0.1);
+    margin-top: 20px;
+    border: 1px solid var(--border-color);
+}
+
+.announcement-display {
+    background-color: #fff0f3;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 5px solid var(--primary-blue);
+    color: var(--text-dark);
+}
+
+/* Full Width Actions (Registration) */
+.full-width-actions {
+    grid-column: span 2;
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.btn-save {
+    flex: 2;
+    background-color: var(--primary-blue);
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-cancel {
+    flex: 1;
+    background-color: var(--alert-red);
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+button[type="submit"] {
+  background-color: #2563eb;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-top: 8px;
+}
+
+.button-container {
+    display: flex;
+    gap: 5px; /* Puts space between them */
+    align-items: center;
+}
+
+/* Make sure both have the same padding and font size 
+ so they look like a matched set */
+  .back-btn, [type="register"]:hover {
+   background-color: #f50101;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.address-box {
+  width: 100%;             /* Makes it fill the container width */
+  max-width: 400px;        /* Prevents it from getting too huge */
+  padding: 12px;           /* Space inside the box for text */
+  border: 1px solid #ccc;  /* The outline color */
+  border-radius: 8px;      /* Rounded corners */
+  font-family: inherit;    /* Uses the same font as the rest of your site */
+  resize: vertical;        /* Allows user to stretch it up/down, but not sideways */
+  outline: none;           /* Removes the default blue glow... */
+  transition: border-color 0.3s;
+}
+
+/* Add a nice effect when the user clicks inside */
+.address-box:focus {
+  border-color: #2563eb;   /* Changes border to blue on click */
+  box-shadow: 0 0 5px rgba(37, 99, 235, 0.2);
+}
+
+/* Target only the textarea with the name "address" */
+textarea[name="address"] {
+    /* 1. Resetting just this element */
+    box-sizing: border-box; 
+    margin: 10px 0;
+    padding: 12px;
+    
+    /* 2. Shaping the box */
+    width: 100%;
+    width: 670px;
+    height: 45px;
+    display: block;
+    
+    /* 3. Visual Design */
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    background-color: #ffffff;
+    
+    /* 4. Behavior */
+    resize: vertical; /* Prevents the user from stretching it sideways */
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Add a "Focus" state for when the user clicks inside */
+textarea[name="address"]:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.forgot-link {
+    /* 1. Essential Reset (Safe) */
+    display: inline-block;
+    text-decoration: none; /* Removes the default blue underline */
+    
+    /* 2. Visual Style */
+    color: #2563eb;        /* A modern blue */
+    font-size: 13px;       /* Slightly smaller than main text */
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-weight: 500;
+    
+    /* 3. Spacing */
+    margin-top: 5px;
+    transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+/* What happens when you hover over it */
+.forgot-link:hover {
+    color: #1d4ed8;            /* Darkens slightly */
+    text-decoration: underline; /* Underline appears only on hover */
+}
+
+/* Optional: If you want it pushed to the right side */
+.forgot-link-right {
+    display: block;
+    text-align: right;
+    width: 100%;
+}
+
+.register-link {
+    /* 1. KEEP the global reset behavior */
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0;
+
+    /* 2. ADD your new design */
+    display: inline-block; /* Essential for links! */
+    color: #2563eb;
+    text-decoration: none;
+    font-family: inherit; /* Keeps the font from the * selector */
+    
+    /* 3. Add ONLY the space you need */
+    margin-top: 10px; 
+    padding: 5px 0;
+}
+
+.register-link {
+    /* 1. Structural Fixes */
+    display: inline-block;    /* Allows margins and padding to work */
+    box-sizing: border-box;   /* Matches your global reset logic */
+    margin-top: 15px;         /* Adds space above the link */
+    
+    /* 2. Visual Design */
+    color: #2563eb;           /* Professional Blue */
+    text-decoration: none;    /* Removes the default underline */
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    
+    /* 3. Interactive Effect */
+    transition: all 0.2s ease;
+}
+
+/* This targets the link ONLY when the mouse is over it */
+.register-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+    transform: translateY(-1px); /* Slight lift effect */
+}
+
+.form-grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+.full-width {
+    grid-column: span 2;
+}
+
+/* Container to handle the alignment */
+.table-controls {
+    display: flex;
+    justify-content: flex-end; /* This pushes the content to the right */
+    margin-bottom: 15px;
+}
+
+/* Basic search box design */
+.search-container {
+    font-family: inherit;
+    font-size: 14px;
+    color: #333;
+    margin-left: 70px;
+}
+
+.search-container input {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-left: 10px;
+    width: 250px;
+}
+
+/* Styling the Add button */
+.btn-add {
+    background-color: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    font-size: 14px;
+    display: inline-block;
+    margin-left: 90px;
+
+}
+
+/* Styling the Reset button */
+.btn-reset {
+    margin-left: 20px;
+    background-color: #ef4444;
+    color: white;
+    text-decoration: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    font-size: 14px;
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+}
+
+/* Pushing the search box to the far right */
+.search-box {
+    float: right; 
+    font-size: 14px;
+    line-height: 35px; /* Aligns text vertically with buttons */
+}
+
+.search-box input {
+    padding: 7px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 200px;
+    margin-left: 5px;
+}
+
+/* Clearfix: Add this to the parent of these elements so the layout doesn't collapse */
+.dashboard-main::after {
+    content: "";
+    clear: both;
+    display: table;
+}

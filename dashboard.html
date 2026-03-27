@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - CCS Sit-in Monitoring System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <nav class="navbar">
+        <div class="nav-brand">College of Computer Studies Sit-in Monitoring System</div>
+        <div class="nav-links">
+            <a href="/dashboard">Home</a>
+            <a href="#">Community</a>
+            <a href="#">About</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <div class="sidebar">
+            <div class="sidebar-profile">
+                <div class="profile-avatar">👤</div>
+                <p class="profile-name">{{ name }}</p>
+                <p class="profile-role">{% if session['role'] == 'admin' %}Administrator{% else %}Student{% endif %}</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="/dashboard" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                
+                {% if session['role'] != 'admin' %}
+                <li><a href="#" onclick="toggleEditProfile()"><i class="fas fa-user-edit"></i> Edit Profile</a></li>
+                {% endif %}
+                
+                {% if session['role'] == 'admin' %}
+                    <li><a href="/sit_in_page">Sit-in</a></li>
+                    <li><a href="#">View Sit-in Records</a></li>
+                    <li><a href="#">Reports</a></li>
+                {% else %}
+                    <li><a href="#">My Sit-in Records</a></li>
+                    <li><a href="#">Request Reservation</a></li>
+                {% endif %}
+                
+                <li><a href="#">Announcements</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+
+        <div class="dashboard-main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div id="main-dashboard-content">
+                <div class="dashboard-header">
+                    <h1>Welcome, {{ name }}!</h1>
+                    <p>CCS Sit-in Monitoring System Overview</p>
+                </div>
+
+                <div class="stats-grid">
+                    {% if session['role'] == 'admin' %}
+                        <div class="stat-card blue">
+                            <div class="stat-info">
+                                <h3>{{ registered if registered else 0 }}</h3>
+                                <p>Students Registered</p>
+                            </div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-info">
+                                <h3>0</h3>
+                                <p>Currently Sit-in</p>
+                            </div>
+                        </div>
+                        <div class="stat-card orange">
+                            <div class="stat-info">
+                                <h3>{{ sitin if sitin else 0 }}</h3>
+                                <p>Total Sit-in</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>{{ user_data.remaining_session if user_data else 30 }}</h3>
+                                <p>Remaining Sessions</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="dashboard-card announcement-card">
+                    <div class="card-header">
+                        <h2>
+                            {% if session['role'] == 'admin' %}
+                                <i class="fas fa-bullhorn"></i> Post Announcement
+                            {% else %}
+                                <i class="fas fa-bell"></i> Recent Announcements
+                            {% endif %}
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        {% if session['role'] == 'admin' %}
+                            <form action="/post_announcement" method="POST">
+                                <textarea name="announcement_text" placeholder="Write announcement here..." required>{{ announcement if announcement != "No new announcements." }}</textarea>
+                                <button type="submit" class="btn-post">Post Announcement</button>
+                            </form>
+                        {% else %}
+                            <div class="announcement-display">
+                                {% if announcement and announcement != "No current announcements." %}
+                                    <p>{{ announcement }}</p>
+                                {% else %}
+                                    <div class="empty-state">
+                                        <p>No new announcements from CCS Admin.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if session['role'] != 'admin' %}
+            <div id="edit-profile-content" style="display: none;">
+                <div class="dashboard-card profile-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-user-cog"></i> Update Personal Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <form action="/update_profile" method="POST" class="profile-form">
+                            <div class="form-grid-container">
+                                
+                                <div class="input-pair full-width">
+                                    <label>ID Number</label>
+                                    <input type="text" name="id_number" value="{{ user_data.id_number }}" class="profile-input" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+                                    <small style="color: #64748b;">ID Number cannot be changed.</small>
+                                </div>
+
+                                <div class="input-pair">
+                                    <label>First Name</label>
+                                    <input type="text" name="first_name" value="{{ user_data.first_name }}" class="profile-input" required>
+                                </div>
+                                <div class="input-pair">
+                                    <label>Last Name</label>
+                                    <input type="text" name="last_name" value="{{ user_data.last_name }}" class="profile-input" required>
+                                </div>
+
+                                <div class="input-pair">
+                                    <label>Course</label>
+                                    <select name="course" class="profile-input" required>
+                                        <option value="BSIT" {% if user_data.course == 'BSIT' %}selected{% endif %}>Information Technology</option>
+                                        <option value="BSCpE" {% if user_data.course == 'BSCpE' %}selected{% endif %}>Computer Engineering</option>
+                                        <option value="BSCE" {% if user_data.course == 'BSCE' %}selected{% endif %}>Civil Engineering</option>
+                                    </select>
+                                </div>
+                                <div class="input-pair">
+                                    <label>Year Level</label>
+                                    <select name="course_level" class="profile-input" required>
+                                        <option value="1" {% if user_data.course_level == '1' %}selected{% endif %}>1</option>
+                                        <option value="2" {% if user_data.course_level == '2' %}selected{% endif %}>2</option>
+                                        <option value="3" {% if user_data.course_level == '3' %}selected{% endif %}>3</option>
+                                        <option value="4" {% if user_data.course_level == '4' %}selected{% endif %}>4</option>
+                                    </select>
+                                </div>
+
+                                <div class="input-pair full-width">
+                                    <label>Email Address</label>
+                                    <input type="email" name="email" value="{{ user_data.email }}" class="profile-input" required>
+                                </div>
+
+                                <div class="input-pair full-width">
+                                    <label>Address</label>
+                                    <textarea name="address" class="profile-textarea" rows="2">{{ user_data.address if user_data.address else '' }}</textarea>
+                                </div>
+
+                                <div class="input-pair">
+                                    <label>New Password</label>
+                                    <input type="password" name="password" placeholder="Leave blank to keep current" class="profile-input">
+                                </div>
+                                <div class="input-pair">
+                                    <label>Confirm Password</label>
+                                    <input type="password" name="confirm_password" placeholder="Retype to confirm" class="profile-input">
+                                </div>
+                            </div>
+
+                            <div class="form-actions" style="margin-top: 20px;">
+                                <button type="submit" class="btn-save">Save Changes</button>
+                                <button type="button" onclick="toggleEditProfile()" class="btn-cancel">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function toggleEditProfile() {
+            var main = document.getElementById('main-dashboard-content');
+            var edit = document.getElementById('edit-profile-content');
+            if (edit.style.display === 'none') {
+                edit.style.display = 'block';
+                main.style.display = 'none';
+            } else {
+                edit.style.display = 'none';
+                main.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
